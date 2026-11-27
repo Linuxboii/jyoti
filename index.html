@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jyoti</title>
+  <meta name="description" content="Turn your webcam or any image into live ASCII art. Export as text or PNG.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230d2742'/><text x='16' y='23' font-family='monospace' font-size='20' text-anchor='middle' fill='%23f2c230'>@</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try { const t = localStorage.getItem('jyoti-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Jyoti</h1>
+    <p>Light in, letters out. Point a camera or drop an image.</p>
+    <div class="sources" role="group" aria-label="Source">
+      <button type="button" class="btn primary" id="camBtn">Use camera</button>
+      <label class="btn file">Open image<input type="file" id="fileInput" accept="image/*"></label>
+      <button type="button" class="btn" id="testBtn">Test card</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-wrap" aria-label="ASCII output">
+      <div class="stage" id="stage">
+        <canvas id="out" role="img" aria-label="ASCII rendering of the current source"></canvas>
+        <div class="notice" id="notice" role="alert" hidden>
+          <p id="noticeText"></p>
+          <div class="notice-actions">
+            <button type="button" class="btn primary" id="retryCam">Try camera again</button>
+            <label class="btn file">Open image<input type="file" id="fileInput2" accept="image/*"></label>
+          </div>
+        </div>
+        <div class="drop" id="drop" hidden><p>Drop the image to convert it</p></div>
+      </div>
+      <div class="status-bar">
+        <span id="srcLabel">Test card</span>
+        <span id="dims">0 by 0 characters</span>
+        <span id="fps" aria-hidden="true"></span>
+      </div>
+      <div class="exports" role="group" aria-label="Export">
+        <button type="button" class="btn" id="freezeBtn" aria-pressed="false" disabled>Freeze frame</button>
+        <button type="button" class="btn" id="copyBtn">Copy text</button>
+        <button type="button" class="btn" id="txtBtn">Download .txt</button>
+        <button type="button" class="btn" id="pngBtn">Download PNG</button>
+        <span class="toast" id="toast" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Settings">
+      <fieldset>
+        <legend>Characters</legend>
+        <div class="ramp-presets" id="rampPresets"></div>
+        <label class="field-label" for="ramp">Ramp, sparse to dense</label>
+        <input type="text" id="ramp" class="ramp-input" spellcheck="false" autocomplete="off">
+      </fieldset>
+
+      <fieldset>
+        <legend>Image</legend>
+        <div class="slider"><label for="cols">Columns</label><input type="range" id="cols" min="24" max="240" step="2" value="120"><output for="cols" id="colsOut">120</output></div>
+        <div class="slider"><label for="contrast">Contrast</label><input type="range" id="contrast" min="-100" max="100" value="20"><output for="contrast" id="contrastOut">20</output></div>
+        <div class="slider"><label for="brightness">Brightness</label><input type="range" id="brightness" min="-100" max="100" value="0"><output for="brightness" id="brightnessOut">0</output></div>
+        <div class="slider"><label for="gamma">Gamma</label><input type="range" id="gamma" min="0.3" max="3" step="0.05" value="1"><output for="gamma" id="gammaOut">1.00</output></div>
+        <div class="checks">
+          <label><input type="checkbox" id="invert"> Invert</label>
+          <label><input type="checkbox" id="dither"> Dither</label>
+          <label><input type="checkbox" id="mirror" checked> Mirror camera</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Colour</legend>
+        <div class="segmented" role="radiogroup" aria-label="Colour mode">
+          <label><input type="radio" name="mode" value="mono" checked><span>Mono</span></label>
+          <label><input type="radio" name="mode" value="color"><span>Source</span></label>
+          <label><input type="radio" name="mode" value="tint"><span>Tint</span></label>
+        </div>
+        <div class="tint-row" id="tintRow" hidden>
+          <label for="tint">Tint colour</label>
+          <input type="color" id="tint" value="#f2c230">
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Background">
+          <label><input type="radio" name="bg" value="dark" checked><span>Light on dark</span></label>
+          <label><input type="radio" name="bg" value="light"><span>Ink on paper</span></label>
+        </div>
+      </fieldset>
+
+      <footer class="controls-foot">
+        <button type="button" class="btn ghost" id="themeToggle" aria-pressed="false">Dark interface</button>
+        <p>Nothing leaves your device. Frames are processed in this tab and never uploaded.</p>
+      </footer>
+    </aside>
+  </main>
+  <video id="video" playsinline muted hidden></video>
+</body>
+</html>

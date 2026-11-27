@@ -1,0 +1,12 @@
+{
+  "name": "jyoti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Webcam or image to live ASCII art, in the browser.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/ascii.test.mjs",
+    "start": "python -m http.server 8000"
+  },
+  "license": "MIT"
+}
